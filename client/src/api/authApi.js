@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import { getApiBaseUrl } from './config';
 
 export const authApi = {
   register: (payload) =>
@@ -19,7 +20,6 @@ export const authApi = {
     }),
 
   getGitHubAuthUrl: () => {
-    const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-    return `${apiBase}/auth/github`;
+    return `${getApiBaseUrl()}/auth/github`;
   }
 };

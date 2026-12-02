@@ -1,6 +1,7 @@
 import { io } from 'socket.io-client';
+import { getSocketBaseUrl } from '../api/config';
 
-const socketUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+const socketUrl = getSocketBaseUrl();
 
 let socketInstance = null;
 

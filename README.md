@@ -219,26 +219,31 @@ npm run dev
 
 ## Cloud Deployment Guide
 
-### Option 1: MongoDB Atlas + Render
+### Option 1: Single Full-Stack Service on Render (Using `render.yaml`)
 
 1. **MongoDB Atlas**:
    - Create a free M0 cluster on MongoDB Atlas.
    - Create a database user and allow network access from `0.0.0.0/0`.
    - Copy connection string: `mongodb+srv://<username>:<password>@cluster.mongodb.net/bookmyshow?retryWrites=true&w=majority`.
 
-2. **Backend Web Service (Render)**:
-   - Create new Web Service connected to your repository.
-   - Root Directory: `server`.
-   - Build Command: `npm install`.
-   - Start Command: `npm start`.
-   - Set Environment Variables: `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_URL`, `NODE_ENV=production`.
+2. **Render Web Service**:
+   - Connect your GitHub repository using the included `render.yaml` (or set Build Command to `npm run build` and Start Command to `npm start`).
+   - Set `MONGO_URI` (and optionally `CLIENT_URL` to your Render URL).
+   - On first boot, the server automatically seeds the empty database with sample shows and demo accounts and serves the built React app from `client/dist`.
 
-3. **Frontend Static Site (Render / Vercel)**:
-   - Create new Static Site connected to your repository.
-   - Root Directory: `client`.
-   - Build Command: `npm install && npm run build`.
-   - Publish Directory: `dist`.
-   - Set Environment Variables: `VITE_API_URL=https://your-backend.onrender.com/api`, `VITE_SOCKET_URL=https://your-backend.onrender.com`.
+### Option 2: Split Deployment (Render Backend + Vercel Frontend)
+
+1. **Backend Web Service (Render)**:
+   - Root Directory: `server`
+   - Build Command: `npm install`
+   - Start Command: `npm start`
+   - Environment Variables: `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_URL=https://your-app.vercel.app`, `NODE_ENV=production`.
+
+2. **Frontend Static Site (Vercel)**:
+   - Root Directory: `client`
+   - Build Command: `npm install && npm run build`
+   - Output Directory: `dist`
+   - Environment Variables: `VITE_API_URL=https://your-backend.onrender.com/api`, `VITE_SOCKET_URL=https://your-backend.onrender.com`.
 
 ---
 

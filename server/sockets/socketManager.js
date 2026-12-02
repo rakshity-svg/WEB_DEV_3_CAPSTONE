@@ -1,16 +1,12 @@
 const { Server } = require('socket.io');
 const eventBus = require('../events/bookingEvents');
-const config = require('../config/env');
+const { getCorsOptions } = require('../utils/corsOptions');
 
 let io = null;
 
 const initSocket = (httpServer) => {
   io = new Server(httpServer, {
-    cors: {
-      origin: [config.CLIENT_URL, 'http://localhost:5173', 'http://127.0.0.1:5173'],
-      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-      credentials: true
-    }
+    cors: getCorsOptions()
   });
 
   io.on('connection', (socket) => {

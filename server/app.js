@@ -1,25 +1,36 @@
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const apiRoutes = require('./routes');
 const healthRoutes = require('./routes/healthRoutes');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
-const config = require('./config/env');
+const { getCorsOptions } = require('./utils/corsOptions');
 
 const app = express();
 
-app.use(
-  cors({
-    origin: [config.CLIENT_URL, 'http://localhost:5173', 'http://127.0.0.1:5173'],
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']
-  })
-);
+app.set('trust proxy', 1);
+app.use(cors(getCorsOptions()));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use('/health', healthRoutes);
 app.use('/api', apiRoutes);
+
+const clientDistPath = path.resolve(__dirname, '../client/dist');
+const clientIndexPath = path.join(clientDistPath, 'index.html');
+
+if (fs.existsSync(clientIndexPath)) {
+  app.use(express.static(clientDistPath));
+
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/health')) {
+      return next();
+    }
+    return res.sendFile(clientIndexPath);
+  });
+}
 
 app.use(notFound);
 app.use(errorHandler);

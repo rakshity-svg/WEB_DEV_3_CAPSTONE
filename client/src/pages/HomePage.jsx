@@ -3,11 +3,12 @@ import { showsApi } from '../api/showsApi';
 import { ShowCard } from '../components/ShowCard';
 import { ShowFilters } from '../components/ShowFilters';
 import { useSocket } from '../context/SocketContext';
-import { Sparkles, Calendar } from 'lucide-react';
+import { Sparkles, Calendar, AlertTriangle, RefreshCw } from 'lucide-react';
 
 export const HomePage = () => {
   const [shows, setShows] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
@@ -16,6 +17,7 @@ export const HomePage = () => {
   const fetchShows = useCallback(async () => {
     try {
       setLoading(true);
+      setError('');
       const params = {};
       if (search) params.search = search;
       if (selectedCategory) params.category = selectedCategory;
@@ -24,8 +26,12 @@ export const HomePage = () => {
       const response = await showsApi.getShows(params);
       if (response && response.data && response.data.shows) {
         setShows(response.data.shows);
+      } else {
+        setShows([]);
       }
-    } catch (error) {
+    } catch (err) {
+      setError(err.message || 'Unable to connect to the shows service.');
+      setShows([]);
     } finally {
       setLoading(false);
     }
@@ -80,6 +86,28 @@ export const HomePage = () => {
       {loading ? (
         <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
           Loading shows...
+        </div>
+      ) : error ? (
+        <div
+          style={{
+            textAlign: 'center',
+            padding: '48px 20px',
+            background: 'rgba(239, 68, 68, 0.08)',
+            borderRadius: 'var(--radius-md)',
+            border: '1px solid rgba(239, 68, 68, 0.3)'
+          }}
+        >
+          <AlertTriangle size={40} color="#f87171" style={{ marginBottom: 12 }} />
+          <h3 style={{ fontSize: '1.2rem', marginBottom: 6, color: '#fff' }}>
+            Failed to load events
+          </h3>
+          <p style={{ color: '#fca5a5', fontSize: '0.9rem', marginBottom: 20 }}>
+            {error}
+          </p>
+          <button type="button" className="btn btn-primary" onClick={fetchShows}>
+            <RefreshCw size={15} />
+            <span>Retry Connection</span>
+          </button>
         </div>
       ) : shows.length === 0 ? (
         <div
